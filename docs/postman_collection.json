@@ -1,0 +1,68 @@
+{
+  "info": {
+    "name": "ForgeCart Builder API v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "buildId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@demo.com\",\n  \"password\": \"User@123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Get Module Catalogue",
+      "request": { "method": "GET", "url": "{{baseUrl}}/modules" }
+    },
+    {
+      "name": "Resolve Preview (Dry Run)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"modules\": [\"payments\", \"reviews\"],\n  \"options\": { \"payments\": { \"provider\": \"mock\" } }\n}"
+        },
+        "url": "{{baseUrl}}/resolve"
+      }
+    },
+    {
+      "name": "List My Builds",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/builds/mine"
+      }
+    },
+    {
+      "name": "Generate Store Zip",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"buildId\": \"{{buildId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/generate"
+      }
+    }
+  ]
+}
