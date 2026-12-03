@@ -1,12 +1,13 @@
 {
   "name": "ps17-ecommerce-builder-server",
   "version": "1.0.0",
-  "description": "Backend API & Generator Engine for PS-17 Autonomous E-commerce Builder",
+  "description": "Backend API for PS-17 Autonomous E-commerce Builder (Authentication, Database & Build Management)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "seed:admin": "node scripts/seedAdmin.js",
+    "seed:demo": "node scripts/seedDemoUser.js",
     "start:builder": "node src/index.js",
     "dev:builder": "node --watch src/index.js",
     "seed:builder": "node scripts/seed.mjs",
@@ -37,6 +38,6 @@
     "mongoose": "^8.9.5",
     "morgan": "^1.10.1",
     "prettier": "^3.8.3",
-    "zod": "^4.6.7"
+    "zod": "^3.24.2"
   }
 }

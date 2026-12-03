@@ -15,6 +15,7 @@ export default function Wizard() {
   const { user } = useAuth();
   const {
     catalogue,
+    catalogueLoading,
     fetchCatalogue,
     blueprint,
     preview,
@@ -290,21 +291,33 @@ export default function Wizard() {
                 </div>
               )}
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                {catalogue.map((mod) => (
-                  <ModuleCard
-                    key={mod.key}
-                    mod={mod}
-                    isSelected={blueprint.modules.includes(mod.key)}
-                    autoAddedInfo={
-                      !blueprint.modules.includes(mod.key) ? autoAddedMap[mod.key] : null
-                    }
-                    onToggle={handleToggleModule}
-                    optionsValue={blueprint.options[mod.key]}
-                    onOptionChange={setModuleOption}
-                  />
-                ))}
-              </div>
+              {catalogueLoading ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {Array.from({ length: 6 }).map((_, idx) => (
+                    <div key={idx} className="h-32 animate-pulse rounded-xl bg-[#151B2E]" />
+                  ))}
+                </div>
+              ) : catalogue.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#27304A] bg-[#151B2E] p-8 text-center text-xs text-[#8A93AD]">
+                  Could not load module catalogue. Ensure the builder server is running.
+                </div>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {catalogue.map((mod) => (
+                    <ModuleCard
+                      key={mod.key}
+                      mod={mod}
+                      isSelected={blueprint.modules.includes(mod.key)}
+                      autoAddedInfo={
+                        !blueprint.modules.includes(mod.key) ? autoAddedMap[mod.key] : null
+                      }
+                      onToggle={handleToggleModule}
+                      optionsValue={blueprint.options[mod.key]}
+                      onOptionChange={setModuleOption}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

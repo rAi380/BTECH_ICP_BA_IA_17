@@ -63,10 +63,11 @@ export async function mergeInjections(rootDir, injections) {
     const lines = content.split(/\r?\n/);
     const foundMarkers = new Set();
     const outLines = [];
+    const orderedMarkers = [...markerMap.keys()].sort((a, b) => b.length - a.length);
 
     for (const line of lines) {
       let matchedMarker = null;
-      for (const marker of markerMap.keys()) {
+      for (const marker of orderedMarkers) {
         if (line.includes(marker)) {
           matchedMarker = marker;
           break;
