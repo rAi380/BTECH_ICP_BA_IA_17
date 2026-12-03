@@ -3,7 +3,8 @@ import fs from 'fs-extra';
 
 /**
  * Deduplicates env key descriptors by `key` while preserving first-seen order.
- * If any module marks a key as required, required stays true.
+ * If any module marks a key as required, required stays true (never downgraded).
+ * Only placeholder examples are written — never real credentials.
  */
 export function dedupeEnvKeys(envKeys = []) {
   const byKey = new Map();
