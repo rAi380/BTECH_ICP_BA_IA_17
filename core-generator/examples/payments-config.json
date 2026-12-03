@@ -1,0 +1,13 @@
+{
+  "storeName": "Bloom Boutique",
+  "description": "Online fashion store",
+  "currency": "INR",
+  "theme": "dark",
+  "selectedModules": ["products", "cart", "orders", "payments"],
+  "options": {
+    "payments": {
+      "provider": "razorpay",
+      "mode": "test"
+    }
+  }
+}

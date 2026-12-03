@@ -1,0 +1,8 @@
+{
+  "storeName": "Starter Shop",
+  "description": "A small catalogue with a shopping cart",
+  "currency": "USD",
+  "theme": "light",
+  "selectedModules": ["products", "cart"],
+  "options": {}
+}

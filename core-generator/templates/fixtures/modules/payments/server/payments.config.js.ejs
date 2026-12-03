@@ -1,0 +1,8 @@
+// Shows how module options and environment keys are available in templates.
+module.exports = {
+  provider: <%- JSON.stringify(options.payments.provider) %>,
+  mode: <%- JSON.stringify(options.payments.mode) %>,
+  envKeys: <%- JSON.stringify(currentModule.envKeys) %>,
+  currency: <%- JSON.stringify(currency) %>,
+  walletEnabled: <%- hasModule("wishlist") %>,
+};
