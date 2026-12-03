@@ -1,6 +1,7 @@
 /**
- * Normalizes a catalogue (either an array of module objects or a key->module map)
+ * Normalizes a catalogue (array of module objects or key->module dictionary)
  * into a sorted Map<string, string[]> of moduleKey -> sorted unique dependsOn keys.
+ * Sorting upfront guarantees deterministic traversal and cycle error messages.
  */
 function buildDependencyMap(catalogue) {
   const entries = Array.isArray(catalogue)
