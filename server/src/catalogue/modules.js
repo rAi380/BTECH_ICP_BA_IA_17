@@ -1,5 +1,8 @@
-// Pure declarative catalogue data (no logic) shared by the generator,
-// blueprint schema validation, database seeding, and GET /api/v1/modules.
+/**
+ * Pure declarative catalogue data (no runtime logic).
+ * Shared by the generator resolver, Zod blueprint schema, MongoDB seeding,
+ * and the public GET /api/v1/modules endpoint.
+ */
 
 export const MODULES = [
   {
