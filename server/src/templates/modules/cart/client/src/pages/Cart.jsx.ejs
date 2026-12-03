@@ -1,0 +1,129 @@
+import { Link } from 'react-router-dom';
+import { STORE_CONFIG } from '../api/client';
+import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+
+export default function Cart() {
+  const { user } = useAuth();
+  const { cart, loading, updateItem, removeItem, clearCart } = useCart();
+
+  if (!user) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+        <p className="text-slate-600">Sign in to view your shopping cart.</p>
+        <Link
+          to="/login"
+          className="mt-4 inline-block rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white"
+        >
+          Sign In
+        </Link>
+      </div>
+    );
+  }
+
+  if (loading) return <div className="h-48 animate-pulse rounded-xl bg-slate-200" />;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-slate-900">Your Cart</h1>
+        {cart.items.length > 0 && (
+          <button
+            onClick={clearCart}
+            className="text-xs font-semibold text-red-600 hover:underline"
+          >
+            Clear Cart
+          </button>
+        )}
+      </div>
+
+      {cart.items.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          <p className="text-slate-500">Your cart is empty.</p>
+          <Link to="/" className="mt-3 inline-block text-sm font-semibold text-brand-primary">
+            Browse Products
+          </Link>
+        </div>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="space-y-3 lg:col-span-2">
+            {cart.items.map((item) => (
+              <div
+                key={`${item.productId}-${item.variant}`}
+                className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4"
+              >
+                <img
+                  src={item.image || 'https://placehold.co/120x120?text=Item'}
+                  alt={item.name}
+                  className="h-16 w-16 rounded-lg object-cover bg-slate-100"
+                />
+                <div className="flex-1">
+                  <Link
+                    to={`/products/${item.productId}`}
+                    className="font-semibold text-slate-900 hover:text-brand-primary"
+                  >
+                    {item.name}
+                  </Link>
+                  {item.variant && <p className="text-xs text-slate-500">Variant: {item.variant}</p>}
+                  <p className="text-xs text-slate-500">
+                    {STORE_CONFIG.currency} {item.unitPrice} each
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => updateItem(item.productId, item.qty - 1, item.variant)}
+                    className="h-7 w-7 rounded border border-slate-300 text-sm font-bold"
+                  >
+                    -
+                  </button>
+                  <span className="w-6 text-center text-sm font-medium">{item.qty}</span>
+                  <button
+                    onClick={() => updateItem(item.productId, item.qty + 1, item.variant)}
+                    className="h-7 w-7 rounded border border-slate-300 text-sm font-bold"
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="text-right">
+                  <p className="font-bold text-slate-900">
+                    {STORE_CONFIG.currency} {item.lineTotal}
+                  </p>
+                  <button
+                    onClick={() => removeItem(item.productId, item.variant)}
+                    className="text-xs text-red-600 hover:underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="h-fit rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <h2 className="text-lg font-bold text-slate-900">Summary</h2>
+            <div className="flex justify-between text-sm text-slate-600">
+              <span>Items ({cart.itemCount})</span>
+              <span>
+                {STORE_CONFIG.currency} {cart.total}
+              </span>
+            </div>
+            <div className="border-t border-slate-200 pt-3 flex justify-between font-bold text-slate-900">
+              <span>Total</span>
+              <span>
+                {STORE_CONFIG.currency} {cart.total}
+              </span>
+            </div>
+            <%_ if (has('orders')) { _%>
+            <Link
+              to="/checkout"
+              className="block w-full rounded-lg bg-brand-primary py-2.5 text-center text-sm font-semibold text-white hover:opacity-95"
+            >
+              Proceed to Checkout
+            </Link>
+            <%_ } _%>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

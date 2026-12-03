@@ -1,0 +1,37 @@
+import { User } from '../models/User.js';
+<%_ if (has('products')) { _%>
+import { Product } from '../models/Product.js';
+<%_ } _%>
+<%_ if (has('orders')) { _%>
+import { Order } from '../models/Order.js';
+<%_ } _%>
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { ok, round2 } from '../utils/apiResponse.js';
+
+export const getAdminStats = asyncHandler(async (_req, res) => {
+  const totalUsers = await User.countDocuments();
+  const data = { totalUsers };
+
+  <%_ if (has('products')) { _%>
+  data.totalProducts = await Product.countDocuments({ isActive: true });
+  <%_ } _%>
+
+  <%_ if (has('orders')) { _%>
+  const [totalOrders, revenueAgg, statusAgg, recentOrders] = await Promise.all([
+    Order.countDocuments(),
+    Order.aggregate([
+      { $match: { status: { $in: ['PAID', 'SHIPPED', 'DELIVERED'] } } },
+      { $group: { _id: null, revenue: { $sum: '$total' } } },
+    ]),
+    Order.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+    Order.find({}).sort({ createdAt: -1 }).limit(5).populate('user', 'name email').lean(),
+  ]);
+
+  data.totalOrders = totalOrders;
+  data.revenue = round2(revenueAgg[0]?.revenue || 0);
+  data.ordersByStatus = Object.fromEntries(statusAgg.map((s) => [s._id, s.count]));
+  data.recentOrders = recentOrders;
+  <%_ } _%>
+
+  return ok(res, data);
+});

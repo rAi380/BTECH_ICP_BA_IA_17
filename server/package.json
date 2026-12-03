@@ -1,12 +1,19 @@
 {
   "name": "ps17-ecommerce-builder-server",
   "version": "1.0.0",
-  "description": "Backend API for PS-17 Autonomous E-commerce Builder (Authentication, Database & Build Management)",
+  "description": "Backend API & Generator Engine for PS-17 Autonomous E-commerce Builder",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "seed:admin": "node scripts/seedAdmin.js"
+    "seed:admin": "node scripts/seedAdmin.js",
+    "start:builder": "node src/index.js",
+    "dev:builder": "node --watch src/index.js",
+    "seed:builder": "node scripts/seed.mjs",
+    "test:resolve": "node scripts/test-resolve.mjs",
+    "test:blueprint": "node scripts/test-blueprint.mjs",
+    "test:generate": "node scripts/test-generate.mjs",
+    "test:edges": "node scripts/test-edge-cases.mjs"
   },
   "keywords": [
     "express",
@@ -17,14 +24,19 @@
   ],
   "license": "ISC",
   "dependencies": {
+    "archiver": "^8.0.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
+    "ejs": "^5.0.1",
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
+    "fs-extra": "^11.3.4",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5",
-    "zod": "^3.24.2"
+    "morgan": "^1.10.1",
+    "prettier": "^3.8.3",
+    "zod": "^4.6.7"
   }
 }

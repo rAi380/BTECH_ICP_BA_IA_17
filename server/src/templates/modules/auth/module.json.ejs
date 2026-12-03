@@ -1,0 +1,40 @@
+{
+  "inject": {
+    "server/src/index.js": {
+      "// @imports": ["import authRoutes from './routes/auth.routes.js';"],
+      "// @mount-routes": ["app.use('/api/v1/auth', authRoutes);"]
+    },
+    "server/scripts/seed.js": {
+      "// @seed-imports": ["import { seedUsers } from './seeds/users.seed.js';"],
+      "// @seed-run": ["await seedUsers();"]
+    },
+    "client/src/main.jsx": {
+      "// @imports": ["import { AuthProvider } from './context/AuthContext';"],
+      "// @providers": ["tree = <AuthProvider>{tree}</AuthProvider>;"]
+    },
+    "client/src/App.jsx": {
+      "// @imports": [
+        "import Login from './pages/Login';",
+        "import Register from './pages/Register';"
+      ],
+      "{/* @routes */}": [
+        "<Route path=\"/login\" element={<Login />} />",
+        "<Route path=\"/register\" element={<Register />} />"
+      ]
+    }
+  },
+  "envKeys": [
+    {
+      "key": "JWT_SECRET",
+      "example": "replace_with_a_long_random_jwt_secret",
+      "comment": "Secret used to sign JWT auth tokens",
+      "required": true
+    },
+    {
+      "key": "JWT_EXPIRES_IN",
+      "example": "7d",
+      "comment": "Access token expiration window",
+      "required": false
+    }
+  ]
+}

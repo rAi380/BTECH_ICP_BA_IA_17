@@ -1,0 +1,18 @@
+import mongoose from 'mongoose';
+import { connectDB } from '../src/config/db.js';
+// @seed-imports
+
+async function runSeeds() {
+  await connectDB();
+  console.log('Seeding <%= store.name %> database...');
+
+  // @seed-run
+
+  await mongoose.disconnect();
+  console.log('Seed complete.');
+}
+
+runSeeds().catch((err) => {
+  console.error('Seed failed:', err);
+  process.exit(1);
+});

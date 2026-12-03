@@ -1,0 +1,24 @@
+{
+  "inject": {
+    "server/src/index.js": {
+      "// @imports": ["import paymentRoutes from './routes/payment.routes.js';"],
+      "// @mount-routes": ["app.use('/api/v1/payments', paymentRoutes);"]
+    }
+  },
+  "envKeys": [
+    <%_ if (options.payments?.provider === 'razorpay') { _%>
+    {
+      "key": "RAZORPAY_KEY_ID",
+      "example": "rzp_test_xxxxxxxxxxxx",
+      "comment": "Razorpay test key ID",
+      "required": true
+    },
+    {
+      "key": "RAZORPAY_KEY_SECRET",
+      "example": "your_razorpay_test_secret",
+      "comment": "Razorpay test key secret",
+      "required": true
+    }
+    <%_ } _%>
+  ]
+}

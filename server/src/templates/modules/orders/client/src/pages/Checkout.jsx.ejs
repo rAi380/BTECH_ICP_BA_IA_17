@@ -1,0 +1,133 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api, STORE_CONFIG } from '../api/client';
+import { useCart } from '../context/CartContext';
+
+export default function Checkout() {
+  const { cart, refreshCart } = useCart();
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    name: '',
+    phone: '',
+    line1: '',
+    city: '',
+    pincode: '',
+  });
+  const [paymentMethod, setPaymentMethod] = useState(
+    <%_ if (has('payments')) { _%>'<%= options.payments?.provider || "mock" %>'<%_ } else { _%>'COD'<%_ } _%>
+  );
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleCheckout = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSubmitting(true);
+    try {
+      const orderRes = await api.post('/orders', {
+        shippingAddress: form,
+        paymentMethod,
+      });
+      const order = orderRes.data.data;
+
+      <%_ if (has('payments')) { _%>
+      if (paymentMethod !== 'COD') {
+        const payInit = await api.post('/payments/create', { orderId: order._id });
+        const { provider, providerOrderId } = payInit.data.data;
+        if (provider === 'mock') {
+          await api.post('/payments/verify', {
+            orderId: order._id,
+            paymentId: `mock_pay_${Date.now()}`,
+            providerOrderId,
+          });
+        }
+      }
+      <%_ } _%>
+
+      await refreshCart();
+      navigate('/orders');
+    } catch (err) {
+      setError(err.response?.data?.error?.message || 'Checkout failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+      <h1 className="text-2xl font-bold text-slate-900">Checkout</h1>
+      {error && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+
+      <form onSubmit={handleCheckout} className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <input
+            required
+            placeholder="Full Name"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+          <input
+            required
+            placeholder="Phone"
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+        <input
+          required
+          placeholder="Street Address"
+          value={form.line1}
+          onChange={(e) => setForm({ ...form, line1: e.target.value })}
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <input
+            required
+            placeholder="City"
+            value={form.city}
+            onChange={(e) => setForm({ ...form, city: e.target.value })}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+          <input
+            required
+            placeholder="Pincode"
+            value={form.pincode}
+            onChange={(e) => setForm({ ...form, pincode: e.target.value })}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-slate-700">Payment Method</label>
+          <select
+            value={paymentMethod}
+            onChange={(e) => setPaymentMethod(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          >
+            <%_ if (has('payments')) { _%>
+            <option value="<%= options.payments?.provider || 'mock' %>">
+              Online (<%= options.payments?.provider || 'mock' %>)
+            </option>
+            <%_ } _%>
+            <option value="COD">Cash on Delivery</option>
+          </select>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-slate-200 pt-4">
+          <span className="text-base font-bold">
+            Total: {STORE_CONFIG.currency} {cart.total}
+          </span>
+          <button
+            disabled={submitting || cart.items.length === 0}
+            className="rounded-lg bg-brand-primary px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {submitting ? 'Placing Order...' : 'Place Order'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

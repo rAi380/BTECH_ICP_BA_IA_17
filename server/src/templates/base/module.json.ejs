@@ -1,0 +1,23 @@
+{
+  "inject": {},
+  "envKeys": [
+    {
+      "key": "PORT",
+      "example": "5000",
+      "comment": "Port for the Express backend server",
+      "required": true
+    },
+    {
+      "key": "MONGO_URI",
+      "example": "mongodb://127.0.0.1:27017/<%= store.slug %>",
+      "comment": "MongoDB connection string for <%= store.name %>",
+      "required": true
+    },
+    {
+      "key": "CLIENT_URL",
+      "example": "http://localhost:5173",
+      "comment": "Allowed frontend origin for CORS",
+      "required": true
+    }
+  ]
+}
