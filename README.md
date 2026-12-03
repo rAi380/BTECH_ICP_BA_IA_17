@@ -1,10 +1,5 @@
 # ForgeCart — PS 17 | Autonomous E-commerce Builder
 
-## Team
-| Name | Roll No. | GitHub | Primary responsibility |
-| :--- | :--- | :--- | :--- |
-| Rishabh Rai | — | `@rAi380` | Generator engine, module catalogue, templates & builder integration |
-
 ## Live Links
 - Frontend: `http://localhost:5173` (local)
 - Backend : `http://localhost:5000/api/v1` (local)
