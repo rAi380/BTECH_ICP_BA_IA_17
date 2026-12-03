@@ -1,0 +1,127 @@
+import crypto from 'node:crypto';
+<%_ if (options.payments?.provider === 'razorpay') { _%>
+import Razorpay from 'razorpay';
+import { env } from '../config/env.js';
+<%_ } _%>
+import { Order } from '../models/Order.js';
+import { AppError } from '../utils/AppError.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { ok } from '../utils/apiResponse.js';
+
+<%_ if (options.payments?.provider === 'razorpay') { _%>
+let razorpayClient = null;
+function getRazorpayClient() {
+  if (!razorpayClient) {
+    if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
+      throw new AppError(500, 'PAYMENT_CONFIG_ERROR', 'Razorpay credentials are not configured');
+    }
+    razorpayClient = new Razorpay({
+      key_id: env.RAZORPAY_KEY_ID,
+      key_secret: env.RAZORPAY_KEY_SECRET,
+    });
+  }
+  return razorpayClient;
+}
+<%_ } _%>
+
+export const createPayment = asyncHandler(async (req, res) => {
+  const { orderId } = req.body;
+  const order = await Order.findById(orderId);
+  if (!order || order.user.toString() !== req.user._id.toString()) {
+    throw new AppError(404, 'NOT_FOUND', 'Order not found');
+  }
+  if (order.status === 'PAID') {
+    return ok(res, { orderId: order._id, alreadyPaid: true, payment: order.payment });
+  }
+
+  <%_ if (options.payments?.provider === 'razorpay') { _%>
+  const razorpay = getRazorpayClient();
+  const rpOrder = await razorpay.orders.create({
+    amount: Math.round(order.total * 100),
+    currency: '<%= store.currency %>',
+    receipt: order._id.toString(),
+  });
+
+  order.payment = {
+    provider: 'razorpay',
+    providerOrderId: rpOrder.id,
+    paymentId: '',
+    status: 'PENDING',
+    paidAt: null,
+  };
+  await order.save();
+
+  return ok(res, {
+    provider: 'razorpay',
+    providerOrderId: rpOrder.id,
+    amount: rpOrder.amount,
+    currency: rpOrder.currency,
+    keyId: env.RAZORPAY_KEY_ID,
+  });
+  <%_ } else { _%>
+  // MOCK payment provider (for local/exam testing without gateway keys).
+  const providerOrderId = `mock_${order._id}`;
+  order.payment = {
+    provider: 'mock',
+    providerOrderId,
+    paymentId: '',
+    status: 'PENDING',
+    paidAt: null,
+  };
+  await order.save();
+
+  return ok(res, {
+    provider: 'mock',
+    providerOrderId,
+    amount: Math.round(order.total * 100),
+    currency: '<%= store.currency %>',
+  });
+  <%_ } _%>
+});
+
+export const verifyPayment = asyncHandler(async (req, res) => {
+  const { orderId, paymentId, signature = '' } = req.body;
+  const order = await Order.findById(orderId);
+  if (!order || order.user.toString() !== req.user._id.toString()) {
+    throw new AppError(404, 'NOT_FOUND', 'Order not found');
+  }
+
+  // Idempotent: verifying an already-paid order returns 200 without failing.
+  if (order.status === 'PAID' && order.payment?.status === 'PAID') {
+    return ok(res, order, 'Payment already verified');
+  }
+
+  <%_ if (options.payments?.provider === 'razorpay') { _%>
+  const providerOrderId = order.payment?.providerOrderId;
+  if (!providerOrderId) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Payment has not been initiated for this order');
+  }
+
+  const expected = crypto
+    .createHmac('sha256', env.RAZORPAY_KEY_SECRET)
+    .update(`${providerOrderId}|${paymentId}`)
+    .digest('hex');
+
+  const sigBuf = Buffer.from(signature, 'utf8');
+  const expBuf = Buffer.from(expected, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    throw new AppError(400, 'INVALID_SIGNATURE', 'Payment signature verification failed');
+  }
+  <%_ } else { _%>
+  // MOCK verification always succeeds for test flows.
+  <%_ } _%>
+
+  order.status = 'PAID';
+  const existingPayment = order.payment?.toObject?.() ?? order.payment ?? {};
+  order.payment = {
+    ...existingPayment,
+    provider: '<%= options.payments?.provider || "mock" %>',
+    providerOrderId: existingPayment.providerOrderId || `mock_${order._id}`,
+    paymentId,
+    status: 'PAID',
+    paidAt: new Date(),
+  };
+  await order.save();
+
+  return ok(res, order, 'Payment verified');
+});

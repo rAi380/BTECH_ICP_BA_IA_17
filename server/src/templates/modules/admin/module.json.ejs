@@ -1,0 +1,18 @@
+{
+  "inject": {
+    "server/src/index.js": {
+      "// @imports": ["import adminRoutes from './routes/admin.routes.js';"],
+      "// @mount-routes": ["app.use('/api/v1/admin', adminRoutes);"]
+    },
+    "client/src/App.jsx": {
+      "// @imports": ["import AdminDashboard from './pages/AdminDashboard';"],
+      "{/* @routes */}": ["<Route path=\"/admin\" element={<AdminDashboard />} />"]
+    },
+    "client/src/components/Navbar.jsx": {
+      "{/* @nav-links */}": [
+        "<Link to=\"/admin\" className=\"hover:underline\">Admin</Link>"
+      ]
+    }
+  },
+  "envKeys": []
+}

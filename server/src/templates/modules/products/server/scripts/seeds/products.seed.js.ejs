@@ -1,0 +1,95 @@
+import { Product } from '../../src/models/Product.js';
+<%_ if (options.products.categories) { _%>
+import { Category } from '../../src/models/Category.js';
+<%_ } _%>
+
+export async function seedProducts() {
+  await Product.deleteMany({});
+  <%_ if (options.products.categories) { _%>
+  await Category.deleteMany({});
+  const categories = await Category.insertMany([
+    { name: 'Apparel', slug: 'apparel' },
+    { name: 'Accessories', slug: 'accessories' },
+    { name: 'Electronics', slug: 'electronics' },
+  ]);
+  const catMap = Object.fromEntries(categories.map((c) => [c.slug, c._id]));
+  <%_ } _%>
+
+  const products = await Product.insertMany([
+    {
+      name: 'Essential Cotton Tee',
+      description: 'Soft combed cotton everyday crewneck t-shirt.',
+      price: 799,
+      stock: 40,
+      images: ['https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600'],
+      <%_ if (options.products.categories) { _%>category: catMap.apparel,<%_ } _%>
+      <%_ if (options.products.variants) { _%>variants: [{ label: 'S', priceDelta: 0 }, { label: 'M', priceDelta: 0 }, { label: 'L', priceDelta: 100 }],<%_ } _%>
+    },
+    {
+      name: 'Heavyweight Fleece Hoodie',
+      description: 'Warm brushed fleece pullover hoodie with double-lined hood.',
+      price: 1899,
+      stock: 25,
+      images: ['https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600'],
+      <%_ if (options.products.categories) { _%>category: catMap.apparel,<%_ } _%>
+      <%_ if (options.products.variants) { _%>variants: [{ label: 'M', priceDelta: 0 }, { label: 'L', priceDelta: 150 }, { label: 'XL', priceDelta: 250 }],<%_ } _%>
+    },
+    {
+      name: 'Tailored Chino Trousers',
+      description: 'Stretch-cotton chinos built for work and weekend wear.',
+      price: 1599,
+      stock: 30,
+      images: ['https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600'],
+      <%_ if (options.products.categories) { _%>category: catMap.apparel,<%_ } _%>
+      <%_ if (options.products.variants) { _%>variants: [{ label: '30', priceDelta: 0 }, { label: '32', priceDelta: 0 }, { label: '34', priceDelta: 100 }],<%_ } _%>
+    },
+    {
+      name: 'Minimalist Leather Watch',
+      description: 'Brushed stainless steel case paired with full-grain leather strap.',
+      price: 2999,
+      stock: 18,
+      images: ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600'],
+      <%_ if (options.products.categories) { _%>category: catMap.accessories,<%_ } _%>
+      <%_ if (options.products.variants) { _%>variants: [{ label: 'Tan Strap', priceDelta: 0 }, { label: 'Black Strap', priceDelta: 200 }],<%_ } _%>
+    },
+    {
+      name: 'Canvas Weekender Tote',
+      description: 'Water-resistant waxed canvas bag with padded laptop sleeve.',
+      price: 1499,
+      stock: 22,
+      images: ['https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600'],
+      <%_ if (options.products.categories) { _%>category: catMap.accessories,<%_ } _%>
+      <%_ if (options.products.variants) { _%>variants: [{ label: 'Olive', priceDelta: 0 }, { label: 'Charcoal', priceDelta: 100 }],<%_ } _%>
+    },
+    {
+      name: 'Polarized Wayfarer Sunglasses',
+      description: 'UV400 polarized lenses in lightweight acetate frame.',
+      price: 1199,
+      stock: 35,
+      images: ['https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600'],
+      <%_ if (options.products.categories) { _%>category: catMap.accessories,<%_ } _%>
+      <%_ if (options.products.variants) { _%>variants: [{ label: 'Matte Black', priceDelta: 0 }, { label: 'Tortoise', priceDelta: 150 }],<%_ } _%>
+    },
+    {
+      name: 'Studio Wireless Headphones',
+      description: 'Active noise cancellation with 35-hour battery life.',
+      price: 4999,
+      stock: 15,
+      images: ['https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600'],
+      <%_ if (options.products.categories) { _%>category: catMap.electronics,<%_ } _%>
+      <%_ if (options.products.variants) { _%>variants: [{ label: 'Obsidian', priceDelta: 0 }, { label: 'Silver Edition', priceDelta: 500 }],<%_ } _%>
+    },
+    {
+      name: 'Mechanical Desk Keyboard',
+      description: 'Compact 75% hot-swappable mechanical keyboard with white backlight.',
+      price: 3899,
+      stock: 20,
+      images: ['https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600'],
+      <%_ if (options.products.categories) { _%>category: catMap.electronics,<%_ } _%>
+      <%_ if (options.products.variants) { _%>variants: [{ label: 'Tactile Brown', priceDelta: 0 }, { label: 'Linear Red', priceDelta: 200 }],<%_ } _%>
+    },
+  ]);
+
+  console.log(`Seeded ${products.length} demo products`);
+  return products;
+}

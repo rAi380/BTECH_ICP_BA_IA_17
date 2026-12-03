@@ -1,0 +1,30 @@
+import { Router } from 'express';
+import {
+  listProducts,
+  getProduct,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+} from '../controllers/product.controller.js';
+import { validate } from '../middlewares/validate.js';
+import { createProductSchema, updateProductSchema } from '../validators/product.validators.js';
+<%_ if (has('auth')) { _%>
+import { protect, authorize } from '../middlewares/auth.js';
+<%_ } _%>
+
+const router = Router();
+
+router.get('/', listProducts);
+router.get('/:id', getProduct);
+
+<%_ if (has('auth')) { _%>
+router.post('/', protect, authorize('ADMIN'), validate(createProductSchema), createProduct);
+router.put('/:id', protect, authorize('ADMIN'), validate(updateProductSchema), updateProduct);
+router.delete('/:id', protect, authorize('ADMIN'), deleteProduct);
+<%_ } else { _%>
+router.post('/', validate(createProductSchema), createProduct);
+router.put('/:id', validate(updateProductSchema), updateProduct);
+router.delete('/:id', deleteProduct);
+<%_ } _%>
+
+export default router;

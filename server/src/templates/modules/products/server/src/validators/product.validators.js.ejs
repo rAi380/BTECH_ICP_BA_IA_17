@@ -1,0 +1,24 @@
+import { z } from 'zod';
+
+export const createProductSchema = z.object({
+  name: z.string().trim().min(2).max(140),
+  description: z.string().trim().max(2000).default(''),
+  price: z.number().min(0),
+  images: z.array(z.string().url()).default([]),
+  stock: z.number().int().min(0).default(0),
+  <%_ if (options.products.categories) { _%>
+  category: z.string().optional().nullable(),
+  <%_ } _%>
+  <%_ if (options.products.variants) { _%>
+  variants: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1),
+        priceDelta: z.number().default(0),
+      })
+    )
+    .default([]),
+  <%_ } _%>
+});
+
+export const updateProductSchema = createProductSchema.partial();

@@ -1,0 +1,21 @@
+import axios from 'axios';
+
+export const STORE_CONFIG = {
+  name: '<%= store.name %>',
+  slug: '<%= store.slug %>',
+  currency: '<%= store.currency %>',
+  theme: <%- JSON.stringify(store.theme) %>,
+  logoUrl: '<%= store.logoUrl || "" %>',
+};
+
+export const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1',
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('store_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});

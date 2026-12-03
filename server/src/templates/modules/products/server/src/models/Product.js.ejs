@@ -1,0 +1,51 @@
+import mongoose from 'mongoose';
+import { round2 } from '../utils/apiResponse.js';
+
+const productSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 140 },
+    description: { type: String, default: '' },
+    price: { type: Number, required: true, min: 0 },
+    images: { type: [String], default: [] },
+    stock: { type: Number, required: true, min: 0, default: 0 },
+    isActive: { type: Boolean, default: true },
+    <%_ if (options.products.categories) { _%>
+    category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', default: null },
+    <%_ } _%>
+    <%_ if (options.products.variants) { _%>
+    variants: {
+      type: [
+        {
+          _id: false,
+          label: { type: String, required: true, trim: true },
+          priceDelta: { type: Number, default: 0 },
+        },
+      ],
+      default: [],
+    },
+    <%_ } _%>
+    <%_ if (has('reviews')) { _%>
+    rating: { type: Number, default: 0, min: 0, max: 5 },
+    reviewCount: { type: Number, default: 0, min: 0 },
+    <%_ } _%>
+  },
+  { timestamps: true }
+);
+
+/**
+ * Computes unit price on the server so client payloads can never manipulate prices.
+ */
+productSchema.methods.priceFor = function priceFor(variantLabel) {
+  let total = Number(this.price) || 0;
+  <%_ if (options.products.variants) { _%>
+  if (variantLabel && Array.isArray(this.variants)) {
+    const found = this.variants.find((v) => v.label === variantLabel);
+    if (found) {
+      total += Number(found.priceDelta) || 0;
+    }
+  }
+  <%_ } _%>
+  return Math.max(0, round2(total));
+};
+
+export const Product = mongoose.model('Product', productSchema);

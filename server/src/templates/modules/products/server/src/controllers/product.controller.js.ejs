@@ -1,0 +1,103 @@
+import { Product } from '../models/Product.js';
+<%_ if (options.products.categories) { _%>
+import { Category } from '../models/Category.js';
+<%_ } _%>
+import { AppError } from '../utils/AppError.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { ok, escapeRegex } from '../utils/apiResponse.js';
+
+const SORT_MAP = {
+  '-createdAt': { createdAt: -1 },
+  createdAt: { createdAt: 1 },
+  price: { price: 1 },
+  '-price': { price: -1 },
+  name: { name: 1 },
+};
+
+export const listProducts = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
+  const sort = SORT_MAP[req.query.sort] || SORT_MAP['-createdAt'];
+  const search = String(req.query.search || '').trim();
+
+  const filter = { isActive: true };
+  if (search) {
+    const safe = escapeRegex(search);
+    filter.$or = [
+      { name: { $regex: safe, $options: 'i' } },
+      { description: { $regex: safe, $options: 'i' } },
+    ];
+  }
+
+  <%_ if (options.products.categories) { _%>
+  if (req.query.category) {
+    filter.category = req.query.category;
+  }
+  <%_ } _%>
+
+  const query = Product.find(filter)
+    .sort(sort)
+    .skip((page - 1) * limit)
+    .limit(limit);
+  <%_ if (options.products.categories) { _%>
+  query.populate('category', 'name slug');
+  <%_ } _%>
+
+  const [items, total] = await Promise.all([query.lean(), Product.countDocuments(filter)]);
+
+  return ok(res, {
+    items,
+    page,
+    limit,
+    total,
+    totalPages: Math.max(1, Math.ceil(total / limit)),
+  });
+});
+
+export const getProduct = asyncHandler(async (req, res) => {
+  const query = Product.findOne({ _id: req.params.id, isActive: true });
+  <%_ if (options.products.categories) { _%>
+  query.populate('category', 'name slug');
+  <%_ } _%>
+  const product = await query.lean();
+  if (!product) {
+    throw new AppError(404, 'NOT_FOUND', 'Product not found');
+  }
+  return ok(res, product);
+});
+
+export const createProduct = asyncHandler(async (req, res) => {
+  const product = await Product.create(req.body);
+  return ok(res, product, 'Product created', 201);
+});
+
+export const updateProduct = asyncHandler(async (req, res) => {
+  const product = await Product.findOneAndUpdate(
+    { _id: req.params.id, isActive: true },
+    { $set: req.body },
+    { new: true, runValidators: true }
+  );
+  if (!product) {
+    throw new AppError(404, 'NOT_FOUND', 'Product not found');
+  }
+  return ok(res, product, 'Product updated');
+});
+
+export const deleteProduct = asyncHandler(async (req, res) => {
+  const product = await Product.findOneAndUpdate(
+    { _id: req.params.id, isActive: true },
+    { $set: { isActive: false } },
+    { new: true }
+  );
+  if (!product) {
+    throw new AppError(404, 'NOT_FOUND', 'Product not found');
+  }
+  return ok(res, { id: product._id }, 'Product removed');
+});
+
+<%_ if (options.products.categories) { _%>
+export const listCategories = asyncHandler(async (_req, res) => {
+  const items = await Category.find({}).sort({ name: 1 }).lean();
+  return ok(res, items);
+});
+<%_ } _%>

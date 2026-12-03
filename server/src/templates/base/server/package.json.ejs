@@ -1,0 +1,32 @@
+{
+  "name": "<%= store.slug %>-server",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    <%_ if (has('auth')) { _%>
+    "bcryptjs": "^2.4.3",
+    <%_ } _%>
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    <%_ if (has('auth')) { _%>
+    "express-rate-limit": "^7.4.1",
+    <%_ } _%>
+    "helmet": "^8.0.0",
+    <%_ if (has('auth')) { _%>
+    "jsonwebtoken": "^9.0.2",
+    <%_ } _%>
+    "mongoose": "^8.8.0",
+    "morgan": "^1.10.0",
+    <%_ if (has('payments') && options.payments?.provider === 'razorpay') { _%>
+    "razorpay": "^2.9.4",
+    <%_ } _%>
+    "zod": "^3.23.8"
+  }
+}

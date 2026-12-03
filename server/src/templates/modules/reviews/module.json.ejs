@@ -1,0 +1,13 @@
+{
+  "inject": {
+    "server/src/index.js": {
+      "// @imports": ["import reviewRoutes from './routes/review.routes.js';"],
+      "// @mount-routes": ["app.use('/api/v1/reviews', reviewRoutes);"]
+    },
+    "server/scripts/seed.js": {
+      "// @seed-imports": ["import { seedReviews } from './seeds/reviews.seed.js';"],
+      "// @seed-run": ["await seedReviews();"]
+    }
+  },
+  "envKeys": []
+}

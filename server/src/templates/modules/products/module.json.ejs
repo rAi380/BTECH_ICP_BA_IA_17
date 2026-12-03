@@ -1,0 +1,38 @@
+{
+  "inject": {
+    "server/src/index.js": {
+      "// @imports": [
+        "import productRoutes from './routes/product.routes.js';"
+        <%_ if (options.products.categories) { _%>,
+        "import categoryRoutes from './routes/category.routes.js';"
+        <%_ } _%>
+      ],
+      "// @mount-routes": [
+        "app.use('/api/v1/products', productRoutes);"
+        <%_ if (options.products.categories) { _%>,
+        "app.use('/api/v1/categories', categoryRoutes);"
+        <%_ } _%>
+      ]
+    },
+    "server/scripts/seed.js": {
+      "// @seed-imports": ["import { seedProducts } from './seeds/products.seed.js';"],
+      "// @seed-run": ["await seedProducts();"]
+    },
+    "client/src/App.jsx": {
+      "// @imports": [
+        "import Home from './pages/Home';",
+        "import ProductDetail from './pages/ProductDetail';"
+      ],
+      "{/* @routes */}": [
+        "<Route path=\"/\" element={<Home />} />",
+        "<Route path=\"/products/:id\" element={<ProductDetail />} />"
+      ]
+    },
+    "client/src/components/Navbar.jsx": {
+      "{/* @nav-links */}": [
+        "<Link to=\"/\" className=\"hover:underline\">Shop</Link>"
+      ]
+    }
+  },
+  "envKeys": []
+}
