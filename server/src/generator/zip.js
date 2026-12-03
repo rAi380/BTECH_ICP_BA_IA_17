@@ -4,7 +4,8 @@ import fs from 'fs-extra';
 /**
  * Streams a generated temp directory as a zip directly to the Express response
  * under `<slug>/` without buffering the whole archive in memory.
- * Guarantees temp dir deletion on finish, error, or client abort.
+ * Uses archiver v8's native ESM ZipArchive and guarantees idempotent temp-dir
+ * deletion on finish, stream error, or client abort (`close`).
  */
 export function streamZipToResponse(tempDir, slug, res) {
   return new Promise((resolve, reject) => {
