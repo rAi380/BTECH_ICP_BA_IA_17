@@ -19,7 +19,9 @@
     "test:merge": "node scripts/test-merge.mjs",
     "test:render": "node scripts/test-render.mjs",
     "test:format": "node scripts/test-format.mjs",
-    "test:all": "node scripts/test-resolve.mjs && node scripts/test-blueprint.mjs && node scripts/test-env-builder.mjs && node scripts/test-merge.mjs && node scripts/test-render.mjs && node scripts/test-format.mjs && node scripts/test-generate.mjs && node scripts/test-edge-cases.mjs"
+    "test:zip": "node scripts/test-zip.mjs",
+    "test:errors": "node scripts/test-error-handler.mjs",
+    "test:all": "node scripts/test-resolve.mjs && node scripts/test-blueprint.mjs && node scripts/test-env-builder.mjs && node scripts/test-merge.mjs && node scripts/test-render.mjs && node scripts/test-format.mjs && node scripts/test-zip.mjs && node scripts/test-error-handler.mjs && node scripts/test-generate.mjs && node scripts/test-edge-cases.mjs"
   },
   "keywords": [
     "express",
