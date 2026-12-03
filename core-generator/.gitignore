@@ -1,0 +1,7 @@
+node_modules/
+.env
+coverage/
+output/*
+!output/.gitkeep
+*.partial
+.DS_Store

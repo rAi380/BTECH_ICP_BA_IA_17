@@ -1,0 +1,36 @@
+{
+  "name": "core-generator",
+  "version": "1.0.0",
+  "description": "Member 1 - Core technical logic for the Autonomous E-commerce Builder (PS-17): module catalogue, dependency resolution, template rendering, file assembly and ZIP generation.",
+  "main": "src/index.js",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
+    "example": "node examples/example-usage.js"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "fs-extra": "^11.2.0",
+    "semver": "^7.6.3"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ],
+    "testTimeout": 20000,
+    "setupFiles": [
+      "<rootDir>/tests/helpers/setupEnv.js"
+    ]
+  }
+}

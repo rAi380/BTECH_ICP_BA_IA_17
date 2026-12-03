@@ -1,0 +1,4 @@
+// Fixture page for the "<%- currentModule.id %>" module.
+export default function CartPage() {
+  return <h1>{<%- JSON.stringify(currentModule.name) %>} - {<%- JSON.stringify(storeName) %>}</h1>;
+}
