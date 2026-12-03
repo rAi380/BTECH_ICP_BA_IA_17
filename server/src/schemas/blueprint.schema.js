@@ -20,6 +20,7 @@ export function toSlug(name) {
 /**
  * Builds a strict Zod schema for one module's options from catalogue metadata,
  * filling declared defaults and rejecting unknown option keys or invalid enum values.
+ * Uses z.preprocess so undefined objects still trigger inner field defaults in Zod v4.
  */
 function buildModuleOptionSchema(optionDefs = {}) {
   const shape = {};
