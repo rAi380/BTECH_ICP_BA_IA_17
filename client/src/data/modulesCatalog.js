@@ -1,5 +1,14 @@
 export const MODULES_CATALOG = [
   {
+    key: 'auth',
+    name: 'Authentication',
+    description: 'Customer and admin JWT authentication, registration, and protected routes.',
+    accent: '#10b981',
+    requiredDeps: [],
+    optionalDeps: [],
+    defaultOptions: { strategy: 'jwt' }
+  },
+  {
     key: 'products',
     name: 'Products',
     description: 'Product catalog, categories, variants, pricing, and inventory metadata.',
@@ -36,21 +45,21 @@ export const MODULES_CATALOG = [
     defaultOptions: { provider: 'razorpay', testMode: true }
   },
   {
-    key: 'auth',
-    name: 'Authentication',
-    description: 'Customer & admin JWT authentication, registration, and protected routes.',
-    accent: '#10b981',
-    requiredDeps: [],
-    optionalDeps: [],
-    defaultOptions: { jwtExpiresIn: '7d' }
-  },
-  {
     key: 'admin',
     name: 'Admin',
     description: 'Store management dashboard for products, orders, and customer oversight.',
     accent: '#f59e0b',
     requiredDeps: ['auth', 'products'],
     optionalDeps: ['orders'],
-    defaultOptions: { analyticsCards: true }
+    defaultOptions: {}
+  },
+  {
+    key: 'reviews',
+    name: 'Reviews',
+    description: 'Product ratings, written reviews, moderation, and review APIs.',
+    accent: '#f43f5e',
+    requiredDeps: ['products', 'auth'],
+    optionalDeps: [],
+    defaultOptions: {}
   }
 ];

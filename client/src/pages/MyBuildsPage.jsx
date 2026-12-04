@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Eye,
   FolderOpen,
   Pencil,
@@ -37,19 +38,20 @@ export default function MyBuildsPage() {
 
   const [deletingBuild, setDeletingBuild] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [duplicatingId, setDuplicatingId] = useState('');
 
   const fetchBuilds = useCallback(async (targetPage = page) => {
     setLoading(true);
     setError('');
     try {
       const res = await buildsApi.getMine({ page: targetPage, limit: 9 });
-      setBuilds(res.data.builds || []);
+      setBuilds(res.data.items || []);
       setPagination(
-        res.data.pagination || {
+        {
           page: targetPage,
           limit: 9,
-          total: res.data.builds?.length || 0,
-          totalPages: 1
+          total: res.data.total ?? res.data.items?.length ?? 0,
+          totalPages: res.data.totalPages ?? 1
         }
       );
     } catch (err) {
@@ -111,6 +113,23 @@ export default function MyBuildsPage() {
       await fetchBuilds(page);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDuplicate = async (build) => {
+    setDuplicatingId(build._id);
+    try {
+      await buildsApi.duplicate(build._id);
+      showToast({
+        type: 'success',
+        title: 'Build duplicated',
+        message: `"${build.name}" copy was created.`
+      });
+      await fetchBuilds(page);
+    } catch (err) {
+      showToast({ type: 'error', title: 'Duplicate failed', message: err.message });
+    } finally {
+      setDuplicatingId('');
     }
   };
 
@@ -192,13 +211,13 @@ export default function MyBuildsPage() {
                     <span className="currency-badge">{build.currency || 'INR'}</span>
                   </div>
 
-                  {build.theme?.primaryColor && (
+                  {(build.store?.theme?.primary || build.theme?.primaryColor) && (
                     <div className="color-swatch-row">
                       <span
                         className="color-swatch"
-                        style={{ backgroundColor: build.theme.primaryColor }}
+                        style={{ backgroundColor: build.store?.theme?.primary || build.theme.primaryColor }}
                       />
-                      <span>Theme: {build.theme.primaryColor}</span>
+                      <span>Theme: {build.store?.theme?.primary || build.theme.primaryColor}</span>
                     </div>
                   )}
 
@@ -241,6 +260,15 @@ export default function MyBuildsPage() {
                   >
                     <Pencil size={14} />
                     Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => handleDuplicate(build)}
+                    disabled={duplicatingId === build._id}
+                  >
+                    <Copy size={14} />
+                    {duplicatingId === build._id ? 'Duplicating...' : 'Duplicate'}
                   </button>
                   <button
                     type="button"
