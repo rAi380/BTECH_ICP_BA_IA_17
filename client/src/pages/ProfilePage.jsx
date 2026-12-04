@@ -61,7 +61,7 @@ export default function ProfilePage() {
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.92rem' }}>
             <span style={{ color: 'var(--text-muted)' }}>User ID</span>
-            <code>{user?._id}</code>
+            <code>{user?.id || 'Unavailable'}</code>
           </div>
           {user?.createdAt && (
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.92rem' }}>

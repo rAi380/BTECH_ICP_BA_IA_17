@@ -165,8 +165,8 @@ export default function LoginPage() {
               className="btn btn-secondary"
               disabled={submitting}
               onClick={() => {
-                setEmail('demo@ps17builder.dev');
-                setPassword('DemoUser@123');
+                setEmail('user@demo.com');
+                setPassword('User@123');
                 setFieldErrors({});
                 setApiError('');
               }}

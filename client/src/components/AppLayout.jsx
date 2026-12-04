@@ -14,6 +14,7 @@ import {
   Settings,
   Sun,
   User,
+  ShieldCheck,
   X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -37,6 +38,10 @@ export default function AppLayout() {
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navigationItems =
+    user?.role === 'ADMIN'
+      ? [...NAV_ITEMS, { to: '/admin', label: 'Admin Console', icon: ShieldCheck }]
+      : NAV_ITEMS;
 
   const handleLogout = async () => {
     await logout();
@@ -45,7 +50,7 @@ export default function AppLayout() {
   };
 
   const renderNavItems = (onNavigate) =>
-    NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+    navigationItems.map(({ to, label, icon: Icon }) => (
       <NavLink
         key={to}
         to={to}
@@ -122,7 +127,7 @@ export default function AppLayout() {
                 </button>
               </div>
               <nav className="sidebar-nav">
-                {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+                {navigationItems.map(({ to, label, icon: Icon }) => (
                   <NavLink
                     key={to}
                     to={to}

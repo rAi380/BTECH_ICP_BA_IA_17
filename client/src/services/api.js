@@ -101,6 +101,7 @@ export const buildsApi = {
   getById: (id) => request(`/builds/${encodeURIComponent(id)}`, { method: 'GET', auth: true }),
   update: (id, data) =>
     request(`/builds/${encodeURIComponent(id)}`, { method: 'PATCH', body: data, auth: true }),
+  duplicate: (id) => request(`/builds/${encodeURIComponent(id)}/duplicate`, { method: 'POST', auth: true }),
   remove: (id) => request(`/builds/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true })
 };
 

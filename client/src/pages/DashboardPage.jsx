@@ -41,8 +41,8 @@ export default function DashboardPage() {
     setError('');
     try {
       const res = await buildsApi.getMine({ page: 1, limit: 6 });
-      setBuilds(res.data.builds || []);
-      setTotalBuilds(res.data.pagination?.total ?? (res.data.builds?.length || 0));
+      setBuilds(res.data.items || []);
+      setTotalBuilds(res.data.total ?? (res.data.items?.length || 0));
     } catch (err) {
       setError(err.message || 'Unable to fetch dashboard data.');
     } finally {
@@ -226,13 +226,13 @@ export default function DashboardPage() {
                   <span className="currency-badge">{build.currency || 'INR'}</span>
                 </div>
 
-                {build.theme?.primaryColor && (
+                {(build.store?.theme?.primary || build.theme?.primaryColor) && (
                   <div className="color-swatch-row">
                     <span
                       className="color-swatch"
-                      style={{ backgroundColor: build.theme.primaryColor }}
+                      style={{ backgroundColor: build.store?.theme?.primary || build.theme.primaryColor }}
                     />
-                    <span>Theme: {build.theme.primaryColor}</span>
+                    <span>Theme: {build.store?.theme?.primary || build.theme.primaryColor}</span>
                   </div>
                 )}
 

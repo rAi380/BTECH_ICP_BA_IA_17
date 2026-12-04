@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, Save, X } from 'lucide-react';
 
-const AVAILABLE_MODULES = ['products', 'payments', 'orders', 'cart', 'auth', 'analytics'];
+const AVAILABLE_MODULES = ['auth', 'products', 'cart', 'orders', 'payments', 'admin', 'reviews'];
 const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP'];
 
 const DEFAULT_OPTIONS = {
@@ -15,6 +15,7 @@ export default function BuildFormModal({ isOpen, initialBuild, isSaving, onSave,
   const [name, setName] = useState('');
   const [currency, setCurrency] = useState('INR');
   const [primaryColor, setPrimaryColor] = useState('#6366F1');
+  const [accentColor, setAccentColor] = useState('#14B8A6');
   const [logo, setLogo] = useState('');
   const [modules, setModules] = useState(['products', 'payments']);
   const [optionsText, setOptionsText] = useState(JSON.stringify(DEFAULT_OPTIONS, null, 2));
@@ -27,14 +28,16 @@ export default function BuildFormModal({ isOpen, initialBuild, isSaving, onSave,
     if (initialBuild) {
       setName(initialBuild.name || '');
       setCurrency(initialBuild.currency || 'INR');
-      setPrimaryColor(initialBuild.theme?.primaryColor || '#6366F1');
-      setLogo(initialBuild.theme?.logo || '');
+      setPrimaryColor(initialBuild.store?.theme?.primary || initialBuild.theme?.primaryColor || '#6366F1');
+      setAccentColor(initialBuild.store?.theme?.accent || '#14B8A6');
+      setLogo(initialBuild.store?.logoUrl || initialBuild.theme?.logo || '');
       setModules(Array.isArray(initialBuild.modules) ? initialBuild.modules : []);
       setOptionsText(JSON.stringify(initialBuild.options || {}, null, 2));
     } else {
       setName('');
       setCurrency('INR');
       setPrimaryColor('#6366F1');
+      setAccentColor('#14B8A6');
       setLogo('');
       setModules(['products', 'payments']);
       setOptionsText(JSON.stringify(DEFAULT_OPTIONS, null, 2));
@@ -72,11 +75,14 @@ export default function BuildFormModal({ isOpen, initialBuild, isSaving, onSave,
 
     const payload = {
       name: name.trim(),
-      currency: currency.trim().toUpperCase() || 'INR',
-      theme: {
-        ...(initialBuild?.theme || {}),
-        primaryColor: primaryColor.trim() || '#6366F1',
-        logo: logo.trim()
+      store: {
+        name: name.trim(),
+        currency: currency.trim().toUpperCase() || 'INR',
+        theme: {
+          primary: primaryColor.trim() || '#6366F1',
+          accent: accentColor.trim() || '#14B8A6'
+        },
+        ...(logo.trim() ? { logoUrl: logo.trim() } : {})
       },
       modules,
       options: parsedOptions
@@ -152,7 +158,7 @@ export default function BuildFormModal({ isOpen, initialBuild, isSaving, onSave,
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="build-color" className="form-label">
-                Theme Primary Color
+                Primary Color
               </label>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <input
@@ -173,6 +179,31 @@ export default function BuildFormModal({ isOpen, initialBuild, isSaving, onSave,
               </div>
             </div>
 
+            <div className="form-group">
+              <label htmlFor="build-accent" className="form-label">
+                Accent Color
+              </label>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <input
+                  type="color"
+                  value={/^#[0-9a-fA-F]{6}$/.test(accentColor) ? accentColor : '#14B8A6'}
+                  onChange={(e) => setAccentColor(e.target.value)}
+                  disabled={isSaving}
+                  style={{ width: 42, height: 38, border: 'none', background: 'transparent', cursor: 'pointer' }}
+                />
+                <input
+                  id="build-accent"
+                  type="text"
+                  className="form-input"
+                  value={accentColor}
+                  onChange={(e) => setAccentColor(e.target.value)}
+                  disabled={isSaving}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="form-row">
             <div className="form-group">
               <label htmlFor="build-logo" className="form-label">
                 Logo URL (optional)

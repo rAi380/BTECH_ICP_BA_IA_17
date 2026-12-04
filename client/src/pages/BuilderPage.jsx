@@ -27,6 +27,7 @@ export default function BuilderPage() {
   const [saving, setSaving] = useState(false);
   const [resolving, setResolving] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [catalogue, setCatalogue] = useState(MODULES_CATALOG);
   const [resolvedPreview, setResolvedPreview] = useState(null);
   const [error, setError] = useState('');
 
@@ -34,6 +35,7 @@ export default function BuilderPage() {
   const [name, setName] = useState('Bloom Boutique');
   const [currency, setCurrency] = useState('INR');
   const [primaryColor, setPrimaryColor] = useState('#7c3aed');
+  const [accentColor, setAccentColor] = useState('#14B8A6');
   const [logo, setLogo] = useState('');
   const [modules, setModules] = useState(['products', 'payments']);
   const [optionsText, setOptionsText] = useState(
@@ -48,6 +50,17 @@ export default function BuilderPage() {
   );
 
   useEffect(() => {
+    generatorApi
+      .getModules()
+      .then((res) => {
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          setCatalogue(res.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     if (!buildId) return;
 
     let active = true;
@@ -60,9 +73,10 @@ export default function BuilderPage() {
         if (!active) return;
         const b = res.data.build;
         setName(b.name || '');
-        setCurrency(b.currency || b.store?.currency || 'INR');
-        setPrimaryColor(b.theme?.primaryColor || b.store?.theme?.primary || '#7c3aed');
-        setLogo(b.theme?.logo || '');
+        setCurrency(b.store?.currency || b.currency || 'INR');
+        setPrimaryColor(b.store?.theme?.primary || b.theme?.primaryColor || '#7c3aed');
+        setAccentColor(b.store?.theme?.accent || '#14B8A6');
+        setLogo(b.store?.logoUrl || b.theme?.logo || '');
         setModules(Array.isArray(b.modules) ? b.modules : []);
         setOptionsText(JSON.stringify(b.options || {}, null, 2));
       })
@@ -96,10 +110,14 @@ export default function BuilderPage() {
 
     return {
       name: name.trim(),
-      currency,
-      theme: {
-        primaryColor: primaryColor.trim() || '#7c3aed',
-        logo: logo.trim()
+      store: {
+        name: name.trim(),
+        currency,
+        theme: {
+          primary: primaryColor.trim() || '#7c3aed',
+          accent: accentColor.trim() || '#14B8A6'
+        },
+        ...(logo.trim() ? { logoUrl: logo.trim() } : {})
       },
       modules,
       options: parsedOptions
@@ -107,19 +125,7 @@ export default function BuilderPage() {
   };
 
   const buildGeneratorBlueprint = () => {
-    const p = buildPayload();
-    return {
-      name: p.name,
-      store: {
-        name: p.name,
-        currency: p.currency,
-        theme: {
-          primary: p.theme.primaryColor
-        }
-      },
-      modules: p.modules,
-      options: p.options
-    };
+    return buildPayload();
   };
 
   // Call real backend POST /api/v1/resolve whenever modules/options change on Modules/Review/Generate steps
@@ -153,7 +159,7 @@ export default function BuilderPage() {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, modules, name, currency, primaryColor]);
+  }, [step, modules, name, currency, primaryColor, accentColor, logo, optionsText]);
 
   const handleNext = () => {
     setError('');
@@ -250,7 +256,16 @@ export default function BuilderPage() {
   try {
     previewPayload = buildPayload();
   } catch {
-    previewPayload = { name, currency, theme: { primaryColor, logo }, modules, options: {} };
+    previewPayload = {
+      name,
+      store: {
+        currency,
+        theme: { primary: primaryColor, accent: accentColor },
+        ...(logo ? { logoUrl: logo } : {})
+      },
+      modules,
+      options: {}
+    };
   }
 
   return (
@@ -364,6 +379,29 @@ export default function BuilderPage() {
               </div>
 
               <div className="form-group">
+                <label htmlFor="wiz-accent" className="form-label">
+                  Theme Accent Color
+                </label>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  <input
+                    type="color"
+                    value={/^#[0-9a-fA-F]{6}$/.test(accentColor) ? accentColor : '#14B8A6'}
+                    onChange={(e) => setAccentColor(e.target.value)}
+                    style={{ width: 44, height: 40, border: 'none', background: 'transparent', cursor: 'pointer' }}
+                  />
+                  <input
+                    id="wiz-accent"
+                    type="text"
+                    className="form-input"
+                    value={accentColor}
+                    onChange={(e) => setAccentColor(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
                 <label htmlFor="wiz-logo" className="form-label">
                   Logo URL (optional)
                 </label>
@@ -402,7 +440,7 @@ export default function BuilderPage() {
             )}
 
             <div className="modules-catalog-grid">
-              {MODULES_CATALOG.map((mod) => {
+              {catalogue.map((mod) => {
                 const selected = modules.includes(mod.key);
                 const autoIncluded =
                   !selected && resolvedPreview?.resolved?.includes(mod.key);
@@ -419,7 +457,7 @@ export default function BuilderPage() {
                       }
                     }}
                     className={`module-select-card ${selected || autoIncluded ? 'selected' : ''}`}
-                    style={{ borderTop: `3px solid ${mod.accent}` }}
+                    style={{ borderTop: `3px solid ${mod.accent || '#6366F1'}` }}
                   >
                     <div>
                       <div
@@ -431,7 +469,7 @@ export default function BuilderPage() {
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <Package size={17} color={mod.accent} />
+                          <Package size={17} color={mod.accent || '#6366F1'} />
                           <strong>{mod.name}</strong>
                         </div>
                         <input
@@ -448,7 +486,7 @@ export default function BuilderPage() {
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-subtle)' }}>
                       {autoIncluded
                         ? 'Added automatically by dependency resolver'
-                        : `Requires: ${mod.requiredDeps.length ? mod.requiredDeps.join(', ') : 'None'}`}
+                        : `Requires: ${(mod.dependsOn || mod.requiredDeps || []).length ? (mod.dependsOn || mod.requiredDeps).join(', ') : 'None'}`}
                     </div>
                   </div>
                 );
@@ -490,9 +528,9 @@ export default function BuilderPage() {
 
             <div className="modules-list">
               <span className="currency-badge">Store: {previewPayload.name}</span>
-              <span className="currency-badge">Currency: {previewPayload.currency}</span>
+              <span className="currency-badge">Currency: {previewPayload.store?.currency || previewPayload.currency}</span>
               <span className="currency-badge">
-                Theme: {previewPayload.theme?.primaryColor || '#7c3aed'}
+                Theme: {previewPayload.store?.theme?.primary || previewPayload.theme?.primaryColor || '#7c3aed'}
               </span>
               {resolvedPreview?.resolved && (
                 <span className="currency-badge">

@@ -27,13 +27,13 @@ export default function BuildDetailModal({ build, isLoading, onEdit, onOpenBuild
           <div className="form-stack">
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
               <span className="currency-badge">Currency: {build.currency || 'INR'}</span>
-              {build.theme?.primaryColor && (
+              {(build.store?.theme?.primary || build.theme?.primaryColor) && (
                 <span className="color-swatch-row">
                   <span
                     className="color-swatch"
-                    style={{ backgroundColor: build.theme.primaryColor }}
+                    style={{ backgroundColor: build.store?.theme?.primary || build.theme.primaryColor }}
                   />
-                  {build.theme.primaryColor}
+                  {build.store?.theme?.primary || build.theme.primaryColor}
                 </span>
               )}
               {build.updatedAt && (
