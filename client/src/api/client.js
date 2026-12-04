@@ -5,7 +5,7 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('builder_token');
+  const token = localStorage.getItem('ps17_auth_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

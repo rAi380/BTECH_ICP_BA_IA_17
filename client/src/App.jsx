@@ -13,6 +13,7 @@ import BuilderPage from './pages/BuilderPage';
 import ModulesPage from './pages/ModulesPage';
 import SettingsPage from './pages/SettingsPage';
 import ProfilePage from './pages/ProfilePage';
+import Admin from './pages/Admin';
 
 export default function App() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
                   <Route path="/modules" element={<ModulesPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/admin" element={<Admin />} />
                 </Route>
               </Route>
 

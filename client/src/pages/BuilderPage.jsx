@@ -27,6 +27,7 @@ export default function BuilderPage() {
   const [saving, setSaving] = useState(false);
   const [resolving, setResolving] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [catalogue, setCatalogue] = useState(MODULES_CATALOG);
   const [resolvedPreview, setResolvedPreview] = useState(null);
   const [error, setError] = useState('');
 
@@ -47,6 +48,17 @@ export default function BuilderPage() {
       2
     )
   );
+
+  useEffect(() => {
+    generatorApi
+      .getModules()
+      .then((res) => {
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          setCatalogue(res.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!buildId) return;
@@ -428,7 +440,7 @@ export default function BuilderPage() {
             )}
 
             <div className="modules-catalog-grid">
-              {MODULES_CATALOG.map((mod) => {
+              {catalogue.map((mod) => {
                 const selected = modules.includes(mod.key);
                 const autoIncluded =
                   !selected && resolvedPreview?.resolved?.includes(mod.key);
@@ -445,7 +457,7 @@ export default function BuilderPage() {
                       }
                     }}
                     className={`module-select-card ${selected || autoIncluded ? 'selected' : ''}`}
-                    style={{ borderTop: `3px solid ${mod.accent}` }}
+                    style={{ borderTop: `3px solid ${mod.accent || '#6366F1'}` }}
                   >
                     <div>
                       <div
@@ -457,7 +469,7 @@ export default function BuilderPage() {
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <Package size={17} color={mod.accent} />
+                          <Package size={17} color={mod.accent || '#6366F1'} />
                           <strong>{mod.name}</strong>
                         </div>
                         <input
@@ -474,7 +486,7 @@ export default function BuilderPage() {
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-subtle)' }}>
                       {autoIncluded
                         ? 'Added automatically by dependency resolver'
-                        : `Requires: ${mod.requiredDeps.length ? mod.requiredDeps.join(', ') : 'None'}`}
+                        : `Requires: ${(mod.dependsOn || mod.requiredDeps || []).length ? (mod.dependsOn || mod.requiredDeps).join(', ') : 'None'}`}
                     </div>
                   </div>
                 );
