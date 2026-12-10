@@ -3,7 +3,7 @@
 ## Live Links
 - Frontend: `http://localhost:5173` (local)
 - Backend : `http://localhost:5000/api/v1` (local)
-- Demo video: Add unlisted YouTube / Drive link before final submission
+- Demo video: [Watch Demo Video](https://drive.google.com/file/d/1fPwO8mWTKBEDFcpHq3opsGeoAbVc8Z3b/view?usp=drivesdk)
 
 ## Tech Stack
 - **Frontend:** React 18, Vite, Tailwind CSS, Zustand, React Router, Axios, Lucide React
